@@ -4,6 +4,18 @@ const repairs = {
     'REP-1042': {
         status: 'Ready for collection',
         message: 'Your laptop is ready to collect'
+    },
+    'REP-1043': {
+        status: 'In progress',
+        message: 'This might take some time'
+    },
+    'REP-1044': {
+        status: 'Received',
+        message: 'Your device will be worked on shortly '
+    },
+    'REP-1045': {
+        status: 'Collected',
+        message: 'Its as good as new'
     }
 }
 
@@ -33,6 +45,24 @@ function referenceForm() {
             setError(`No repair found for reference "${cleanedRef}"`)
         }
     }
+
+    const getStatusClass = (status) => {
+        switch(status){
+            case "Received":
+                return 'received';
+            case "In progress":
+                return 'in-progress';
+            case "Ready for collection":
+                return 'ready';
+            case "Collected":
+                return 'collected';
+            default: 
+                return ''
+        }
+    }
+
+    const statusClass = repairResult ? getStatusClass(repairResult.status): ''
+
     return(
         <div className="page-wrapper">
             
@@ -46,9 +76,9 @@ function referenceForm() {
                 <button type="submit">Track Repair</button>
 
                 {repairResult && (
-                    <div className="status-box success">
+                    <div className={`status-box ${statusClass}`}>
 
-                        <span className="status-badge">{repairResult.status}</span>
+                        <span className={`badge ${statusClass}`}>{repairResult.status}</span>
                         <p className="status-message">{repairResult.message}</p>
 
                     </div>
