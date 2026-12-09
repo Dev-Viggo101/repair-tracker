@@ -1,5 +1,5 @@
 import { useState } from "react"
-
+/*
 const repairs = {
     'REP-1042': {
         status: 'Ready for collection',
@@ -18,8 +18,9 @@ const repairs = {
         message: 'Its as good as new'
     }
 }
+    */
 
-function referenceForm() {
+function referenceForm({repairs}) {
     const [referenceNumber, setReferenceNumber] = useState('')
     const [repairResult, setRepairResult] = useState(null)
     const [error, setError] = useState('')
@@ -35,7 +36,7 @@ function referenceForm() {
             return
         }
 
-        const foundRepair = repairs[cleanedRef]
+        const foundRepair = repairs.find((r) => r.reference.toUpperCase() === cleanedRef)
         
         if(foundRepair){
             setRepairResult({ id: cleanedRef, ...foundRepair })
