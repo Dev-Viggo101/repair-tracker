@@ -9,12 +9,73 @@ const status_options = [
     "Collected"
 ]
 
-function StaffRepairs(){
+function StaffRepairs({ repairs, onAddRepair }){
 
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedStatus, setSelectedStatus] = useState("All statuses")
 
-    const filteredRepairs = initial_repairs.filter((repair) => {
+    const [isFormOpen, setIsFormOpen] = useState(false)
+    const [customerName, setCustomerName] = useState('')
+    const [device, setDevice] = useState('')
+    const [problem, setProblem] = useState('')
+    const [formErrors, setFormErrors] = useState({})
+
+    const generateNextReference = () => {
+        const numbers = repairs.map((r) => {
+            const num = parseInt(r.reference.replace('REP-', ''), 10)
+            return isNaN(num) ? 1000 : num
+        })
+        const highest = numbers.length > 0 ? Math.max(...numbers) : 1041
+        return `REP-${highest + 1}`
+    }
+
+    const handleCreateRepair = (e) => {
+        e.preventDefault()
+
+        const errors = {}
+
+        if(!customerName.trim()){
+            errors.customerName = "Customer name is required" 
+        }
+        if(!device.trim()){
+            errors.device = "Device is required"
+        }
+        if(!problem.trim()){
+            errors.problem = "Reported problem is required"
+        }
+
+        if(Object.keys(errors).length > 0){
+            setFormErrors(errors)
+            return
+        }
+
+        const newJob = {
+            reference: generateNextReference(),
+            customerName: customerName.trim(),
+            device: device.trim(),
+            problem: problem.trim(),
+            status: "Received",
+            message: "We've received your device"
+        }
+
+        onAddRepair(newJob)
+
+        setCustomerName('')
+        setDevice('')
+        setProblem('')
+        setFormErrors({})
+        setIsFormOpen(false)
+    }
+
+    const handleCancelForm = () => {
+        setCustomerName('')
+        setDevice('')
+        setProblem('')
+        setFormErrors({})
+        setIsFormOpen(false)
+    }
+
+    const filteredRepairs = repairs.filter((repair) => {
         const query = searchQuery.trim().toLowerCase()
         const matchesSearch = repair.reference.toLowerCase().includes(query) || repair.customerName.toLowerCase().includes(query)
 
@@ -48,11 +109,65 @@ function StaffRepairs(){
                     <div>
 
                         <h1>Repair Jobs</h1>
-                        <p>Search and filter all active and completed customer repairs.</p>
+                        <p>Search, filter, and register customer repair requests.</p>
 
                     </div>
 
+                    {!isFormOpen && (
+                        <button type="button" className="primary-btn" onClick={() => setIsFormOpen(true)}>
+                            + New Repair
+                        </button>
+                    )}
+
                 </header>
+
+                {isFormOpen && (
+                    <form onSubmit={handleCreateRepair} className="new-repair-panel">
+                        
+                        <h3>Register New Repair</h3>
+
+                        <div className="form-group">
+
+                            <label htmlFor="customerName">Customer Name *</label>
+                            <input id="customerName" type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="e.g. Sipho Ndlovu"/>
+
+                            {formErrors.customerName && (
+                                <span className="field-error">{formErrors.customerName}</span>
+                            )}
+
+                        </div>
+
+                        <div className="form-group">
+
+                            <label htmlFor="device">Device *</label>
+                            <input id="device" type="text" value={device} onChange={(e) => setDevice(e.target.value)} placeholder="e.g. Lenovo ThinkPad X1" />
+
+                            {formErrors.device && (
+                                <span className="field-error">{formErrors.device}</span>
+                            )}
+
+                        </div>
+
+                        <div className="form-group">
+
+                            <label htmlFor="problem">Reported Problem *</label>
+                            <textarea id="problem" rows="3" value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="Describe the issue reported by the customer..." />
+
+                            {formErrors.problem && (
+                                <span className="field-error">{formErrors.problem}</span>
+                            )}
+
+                        </div>
+
+                        <div className="form-actions">
+
+                            <button type="button" className="secondary-btn" onClick={handleCancelForm}>Cancel</button>
+                            <button type="submit" className="primary-btn">Save Repair</button>
+
+                        </div>
+
+                    </form>
+                )}
 
                 <div className="filter-bar">
 
